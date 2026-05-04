@@ -1,0 +1,293 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--gap:12px;--r-md:8px;--r-lg:12px}
+#dash{max-width:680px;margin:0 auto;padding:20px 0;font-family:var(--font-sans,sans-serif)}
+
+.page-header{margin-bottom:18px;padding-bottom:14px;border-bottom:0.5px solid var(--color-border-tertiary)}
+.page-header h1{font-size:16px;font-weight:500;color:var(--color-text-primary);margin-bottom:2px}
+.page-header p{font-size:12px;color:var(--color-text-secondary)}
+
+.kpi-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--gap);margin-bottom:var(--gap)}
+.kpi{background:var(--color-background-secondary);border-radius:var(--r-md);padding:12px 14px}
+.kpi .k-label{font-size:11px;color:var(--color-text-secondary);margin-bottom:4px;letter-spacing:.02em}
+.kpi .k-val{font-size:20px;font-weight:500;color:var(--color-text-primary);line-height:1}
+.kpi .k-sub{font-size:10px;color:var(--color-text-tertiary);margin-top:3px}
+
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:var(--gap);margin-bottom:var(--gap)}
+.card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--r-lg);padding:14px}
+.card-title{font-size:11px;font-weight:500;color:var(--color-text-secondary);letter-spacing:.05em;text-transform:uppercase;margin-bottom:12px}
+
+.bar-row{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+.bar-name{font-size:12px;color:var(--color-text-primary);width:80px;flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar-track{flex:1;height:6px;background:var(--color-background-secondary);border-radius:3px;overflow:hidden}
+.bar-fill{height:100%;border-radius:3px}
+.bar-num{font-size:11px;color:var(--color-text-secondary);width:46px;text-align:right;flex-shrink:0}
+
+.facility-row{display:flex;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:0.5px solid var(--color-border-tertiary)}
+.facility-row:last-child{border-bottom:none}
+.f-name{font-size:12px;font-weight:500;color:var(--color-text-primary)}
+.f-loc{font-size:11px;color:var(--color-text-secondary)}
+.badge{font-size:10px;font-weight:500;padding:2px 7px;border-radius:10px;white-space:nowrap;flex-shrink:0}
+.b-op{background:#EAF3DE;color:#3B6D11}
+.b-build{background:#FAEEDA;color:#854F0B}
+.b-plan{background:#E6F1FB;color:#185FA5}
+
+.map-card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--r-lg);overflow:hidden;margin-bottom:var(--gap);position:relative}
+.map-card svg{display:block;width:100%}
+
+.panel-overlay{display:none;position:absolute;top:0;left:0;right:0;bottom:0;pointer-events:none;z-index:10}
+.panel-overlay.open{display:block}
+.side-panel{position:absolute;top:8px;right:8px;bottom:8px;width:200px;background:var(--color-background-primary);border:0.5px solid var(--color-border-secondary);border-radius:var(--r-lg);padding:12px;pointer-events:all;overflow-y:auto}
+.sp-close{position:absolute;top:8px;right:10px;background:none;border:none;cursor:pointer;font-size:15px;color:var(--color-text-secondary);padding:0;line-height:1}
+.sp-close:hover{color:var(--color-text-primary)}
+.sp-name{font-size:13px;font-weight:500;color:var(--color-text-primary);padding-right:16px;margin-bottom:2px;line-height:1.3}
+.sp-city{font-size:11px;color:var(--color-text-secondary);margin-bottom:8px}
+.sp-stats{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:8px 0}
+.sp-stat{background:var(--color-background-secondary);border-radius:var(--r-md);padding:6px 7px}
+.sp-stat .ss-l{font-size:10px;color:var(--color-text-secondary);margin-bottom:1px}
+.sp-stat .ss-v{font-size:12px;font-weight:500;color:var(--color-text-primary)}
+.sp-section{font-size:10px;font-weight:500;color:var(--color-text-secondary);text-transform:uppercase;letter-spacing:.04em;margin:8px 0 5px}
+.sp-fac{font-size:11px;color:var(--color-text-primary);padding:4px 0;border-bottom:0.5px solid var(--color-border-tertiary);line-height:1.3}
+.sp-fac:last-child{border-bottom:none}
+.sp-fac-name{font-weight:500}
+.sp-fac-meta{color:var(--color-text-secondary);font-size:10px}
+
+.map-legend{display:flex;flex-wrap:wrap;gap:8px 14px;padding:8px 14px 10px;border-top:0.5px solid var(--color-border-tertiary)}
+.leg{display:flex;align-items:center;gap:4px;font-size:10px;color:var(--color-text-secondary)}
+.leg-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+
+.pipeline-card{margin-bottom:var(--gap)}
+.proj-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.proj{background:var(--color-background-secondary);border-radius:var(--r-md);padding:9px 10px}
+.proj-name{font-size:12px;font-weight:500;color:var(--color-text-primary);margin-bottom:3px}
+.proj-detail{font-size:11px;color:var(--color-text-secondary);line-height:1.4}
+
+.footer{font-size:10px;color:var(--color-text-tertiary);padding-top:4px}
+
+.bubble{cursor:pointer}
+.bubble circle.core{transition:opacity .12s}
+.bubble:hover circle.core{opacity:1}
+</style>
+
+<div id="dash">
+  <div class="page-header">
+    <h1>North Carolina data center market</h1>
+    <p>107 facilities across the state · 56 operators · Data as of early 2026</p>
+  </div>
+
+  <div class="kpi-row">
+    <div class="kpi">
+      <div class="k-label">Total facilities</div>
+      <div class="k-val">107</div>
+      <div class="k-sub">56 operators</div>
+    </div>
+    <div class="kpi">
+      <div class="k-label">Largest site</div>
+      <div class="k-val">104 MW</div>
+      <div class="k-sub">Core Scientific: Marble</div>
+    </div>
+    <div class="kpi">
+      <div class="k-label">Apple NC capacity</div>
+      <div class="k-val">220 MW</div>
+      <div class="k-sub">6 sites (1 building)</div>
+    </div>
+    <div class="kpi">
+      <div class="k-label">Pipeline (new builds)</div>
+      <div class="k-val">1,100+</div>
+      <div class="k-sub">MW announced</div>
+    </div>
+  </div>
+
+  <div class="map-card">
+    <div id="map-wrap" style="position:relative">
+      <svg id="map-svg" viewBox="0 0 640 300"></svg>
+      <div class="panel-overlay" id="panel-overlay">
+        <div class="side-panel" id="side-panel">
+          <button class="sp-close" id="sp-close">×</button>
+          <div class="sp-name" id="sp-name"></div>
+          <div class="sp-city" id="sp-city"></div>
+          <span class="badge" id="sp-badge"></span>
+          <div class="sp-stats" id="sp-stats"></div>
+          <div class="sp-section">Facilities</div>
+          <div id="sp-facs"></div>
+        </div>
+      </div>
+    </div>
+    <div class="map-legend">
+      <div class="leg"><div class="leg-dot" style="background:#378ADD"></div>Charlotte metro</div>
+      <div class="leg"><div class="leg-dot" style="background:#1D9E75"></div>Research Triangle</div>
+      <div class="leg"><div class="leg-dot" style="background:#639922"></div>Google</div>
+      <div class="leg"><div class="leg-dot" style="background:#7F77DD"></div>Apple / hyperscale</div>
+      <div class="leg"><div class="leg-dot" style="background:#D85A30"></div>AWS / new build</div>
+      <div class="leg"><div class="leg-dot" style="background:#BA7517"></div>Colocation / other</div>
+    </div>
+  </div>
+
+  <div class="two-col">
+    <div class="card">
+      <div class="card-title">Operators by sites</div>
+      <div class="bar-row"><span class="bar-name">Apple</span><div class="bar-track"><div class="bar-fill" style="width:100%;background:#7F77DD"></div></div><span class="bar-num">6 sites</span></div>
+      <div class="bar-row"><span class="bar-name">TierPoint</span><div class="bar-track"><div class="bar-fill" style="width:67%;background:#378ADD"></div></div><span class="bar-num">4 sites</span></div>
+      <div class="bar-row"><span class="bar-name">Caronet</span><div class="bar-track"><div class="bar-fill" style="width:50%;background:#378ADD"></div></div><span class="bar-num">3 sites</span></div>
+      <div class="bar-row"><span class="bar-name">Microsoft</span><div class="bar-track"><div class="bar-fill" style="width:50%;background:#7F77DD"></div></div><span class="bar-num">3 builds</span></div>
+      <div class="bar-row"><span class="bar-name">Google</span><div class="bar-track"><div class="bar-fill" style="width:33%;background:#639922"></div></div><span class="bar-num">Lenoir</span></div>
+      <div class="bar-row"><span class="bar-name">AWS</span><div class="bar-track"><div class="bar-fill" style="width:33%;background:#D85A30"></div></div><span class="bar-num">Richmond</span></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Notable facilities</div>
+      <div class="facility-row">
+        <div><div class="f-name">Core Scientific: Marble</div><div class="f-loc">Marble, NC</div></div>
+        <span class="badge b-op">104 MW</span>
+      </div>
+      <div class="facility-row">
+        <div><div class="f-name">Google Lenoir</div><div class="f-loc">Lenoir, NC</div></div>
+        <span class="badge b-op">Operational</span>
+      </div>
+      <div class="facility-row">
+        <div><div class="f-name">Apple Maiden campus</div><div class="f-loc">Maiden, NC</div></div>
+        <span class="badge b-op">220 MW</span>
+      </div>
+      <div class="facility-row">
+        <div><div class="f-name">PowerHouse Charlotte</div><div class="f-loc">Charlotte, NC</div></div>
+        <span class="badge b-build">300 MW</span>
+      </div>
+      <div class="facility-row">
+        <div><div class="f-name">AWS Richmond County</div><div class="f-loc">Richmond Co., NC</div></div>
+        <span class="badge b-plan">Planned</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card pipeline-card">
+    <div class="card-title">Major projects · 2025–2028</div>
+    <div class="proj-grid">
+      <div class="proj"><div class="proj-name">PowerHouse Charlotte</div><div class="proj-detail">300–400 MW · 122 acres · Est. Q4 2027</div></div>
+      <div class="proj"><div class="proj-name">Digital Realty Charlotte</div><div class="proj-detail">400 MW · 156 acres · Planning</div></div>
+      <div class="proj"><div class="proj-name">AWS Richmond County</div><div class="proj-detail">20 buildings · Est. 2027–28</div></div>
+      <div class="proj"><div class="proj-name">Microsoft Azure Hickory</div><div class="proj-detail">3 builds under construction</div></div>
+      <div class="proj"><div class="proj-name">Lyle Creek, Conover</div><div class="proj-detail">Under construction · Hwy 16</div></div>
+      <div class="proj"><div class="proj-name">Apple Maiden (6th site)</div><div class="proj-detail">Under construction · Catawba Co.</div></div>
+    </div>
+  </div>
+
+  <div class="footer">Sources: Baxtel · BlackRidge Research · ABC Carolinas · Google · 2025–2026</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/topojson/3.0.2/topojson.min.js"></script>
+<script>
+const clusters=[
+  {id:'charlotte',name:'Charlotte metro',city:'Charlotte, NC',lat:35.227,lng:-80.843,color:'#378ADD',ring:'#185FA5',status:'operational',
+   stats:[{l:'Facilities',v:'30+'},{l:'Pipeline',v:'700+ MW'},{l:'Key build',v:'400 MW'},{l:'Est.',v:'Q4 2027'}],
+   facilities:[{n:'TierPoint (4 sites)',m:'Center Park Dr & N. Myers St'},{n:'Caronet DC1/2/3',m:'900 Center Park Dr'},{n:'ScaleMatrix',m:'1805 Center Park Dr'},{n:'PowerHouse Charlotte',m:'300–400 MW · building'},{n:'Digital Realty',m:'400 MW · planning'}]},
+  {id:'raleigh',name:'Raleigh / Durham',city:'Research Triangle, NC',lat:35.899,lng:-78.942,color:'#1D9E75',ring:'#0F6E56',status:'operational',
+   stats:[{l:'Facilities',v:'15+'},{l:'Type',v:'Multi-tenant'},{l:'Anchor',v:'Verizon'},{l:'Tier',v:'III'}],
+   facilities:[{n:'Verizon Raleigh',m:'3801 Rock Quarry Rd'},{n:'CyrusOne Raleigh',m:'2223 NE Creek Pkwy, Durham'},{n:'Data Canopy Durham',m:'2223 NE Creek Pkwy'},{n:'Microsoft Azure',m:'3 builds in region'}]},
+  {id:'lenoir',name:'Google Lenoir',city:'Lenoir, NC',lat:35.914,lng:-81.545,color:'#639922',ring:'#3B6D11',status:'operational',
+   stats:[{l:'Since',v:'2007'},{l:'Invested',v:'$1.2B+'},{l:'Energy',v:'Solar'},{l:'Region',v:'Caldwell Co.'}],
+   facilities:[{n:'Google data center',m:'Since 2007 · solar-powered · $1.2B+ regional investment'}]},
+  {id:'maiden',name:'Apple Maiden',city:'Maiden, NC',lat:35.578,lng:-81.213,color:'#7F77DD',ring:'#534AB7',status:'mixed',
+   stats:[{l:'Sites',v:'5 + 1'},{l:'Capacity',v:'220 MW'},{l:'Energy',v:'Renewable'},{l:'6th site',v:'Building'}],
+   facilities:[{n:'Apple Maiden (5 sites)',m:'220 MW · renewable energy'},{n:'6th site',m:'Under construction · Catawba Co.'}]},
+  {id:'hickory',name:'Hickory corridor',city:'Hickory / Conover, NC',lat:35.733,lng:-81.344,color:'#7F77DD',ring:'#534AB7',status:'construction',
+   stats:[{l:'MS builds',v:'2 active'},{l:'Lyle Creek',v:'Building'},{l:'Power',v:'Duke Energy'},{l:'Timeline',v:'2025–26'}],
+   facilities:[{n:'Microsoft Azure site 1',m:'Operational · Jul 2024'},{n:'Microsoft Azure site 2',m:'Building · Jul 2025'},{n:'Lyle Creek DC',m:'Conover, Hwy 16 · 18–24 mo'}]},
+  {id:'mooresville',name:'Mooresville',city:'Mooresville, NC',lat:35.584,lng:-80.810,color:'#378ADD',ring:'#185FA5',status:'operational',
+   stats:[{l:'Location',v:'Lake Norman'},{l:'Power',v:'On-site sub'},{l:'Utility',v:'Duke Energy'},{l:'Type',v:'Colo'}],
+   facilities:[{n:'Lake Norman colocation',m:'Heavy power substation · direct Duke Energy link'}]},
+  {id:'richmond',name:'AWS Richmond Co.',city:'Richmond County, NC',lat:35.013,lng:-79.743,color:'#D85A30',ring:'#993C1D',status:'planned',
+   stats:[{l:'Buildings',v:'20 planned'},{l:'Groundbreak',v:'Oct 2025'},{l:'Power nearby',v:'2.24 GW'},{l:'Complete',v:'2027–28'}],
+   facilities:[{n:'Amazon Web Services campus',m:'Oct 2025 groundbreak · near Sherwood H. Smith energy complex'},{n:'20 buildings at buildout',m:'200,000+ sq ft each'}]},
+  {id:'greensboro',name:'Greensboro',city:'Greensboro, NC',lat:36.073,lng:-79.792,color:'#1D9E75',ring:'#0F6E56',status:'operational',
+   stats:[{l:'Facilities',v:'5+'},{l:'Region',v:'Triad'},{l:'Type',v:'Colocation'},{l:'Status',v:'Operational'}],
+   facilities:[{n:'Multiple colo facilities',m:'Greensboro & Winston-Salem corridor'}]},
+  {id:'asheville',name:'Asheville',city:'Asheville, NC',lat:35.595,lng:-82.551,color:'#BA7517',ring:'#854F0B',status:'operational',
+   stats:[{l:'Facilities',v:'3+'},{l:'Climate',v:'Cooler'},{l:'Type',v:'Edge / colo'},{l:'Region',v:'Western NC'}],
+   facilities:[{n:'Regional colo facilities',m:'Western NC · cooler climate advantage'}]},
+  {id:'wilmington',name:'Wilmington',city:'Wilmington, NC',lat:34.226,lng:-77.945,color:'#BA7517',ring:'#854F0B',status:'operational',
+   stats:[{l:'Facilities',v:'3+'},{l:'Type',v:'Edge / colo'},{l:'Location',v:'Coastal'},{l:'Status',v:'Operational'}],
+   facilities:[{n:'Coastal colo facilities',m:'Wilmington metro · regional connectivity'}]},
+];
+
+const statusLabel={operational:'Operational',construction:'Under construction',planned:'Planned',mixed:'Operational + building'};
+const badgeClass={operational:'b-op',construction:'b-build',planned:'b-plan',mixed:'b-build'};
+
+function bubbleR(c){
+  if(c.id==='charlotte')return 20;
+  if(c.id==='raleigh')return 16;
+  if(c.id==='maiden')return 13;
+  if(c.id==='richmond')return 12;
+  if(c.id==='hickory')return 11;
+  if(c.id==='lenoir')return 11;
+  return 8;
+}
+
+const W=640,H=300;
+const svg=d3.select('#map-svg');
+const proj=d3.geoMercator().center([-79.4,35.22]).scale(4200).translate([W/2,H/2]);
+const geoPath=d3.geoPath().projection(proj);
+const isDark=matchMedia('(prefers-color-scheme: dark)').matches;
+
+d3.json('https://cdn.jsdelivr.net/npm/us-atlas@3/states-10m.json').then(us=>{
+  const states=topojson.feature(us,us.objects.states);
+  const nc=states.features.find(f=>f.properties.name==='North Carolina');
+
+  svg.append('rect').attr('width',W).attr('height',H)
+    .attr('fill',isDark?'#1c2333':'#dae8f4');
+
+  svg.append('g').selectAll('path')
+    .data(states.features.filter(f=>f.properties.name!=='North Carolina'))
+    .join('path').attr('d',geoPath)
+    .attr('fill',isDark?'#252520':'#ccc8be')
+    .attr('stroke',isDark?'#333':'#b5b1a8').attr('stroke-width','0.5');
+
+  svg.append('path').datum(nc).attr('d',geoPath)
+    .attr('fill',isDark?'#2a3020':'#ddebd0')
+    .attr('stroke',isDark?'#556644':'#8aaa70').attr('stroke-width','1.2');
+
+  clusters.forEach(c=>{
+    const [cx,cy]=proj([c.lng,c.lat]);
+    const r=bubbleR(c);
+    const g=svg.append('g').attr('class','bubble')
+      .attr('transform',`translate(${cx},${cy})`)
+      .on('click',()=>openPanel(c));
+
+    g.append('circle').attr('r',r+6)
+      .attr('fill','none').attr('stroke',c.color)
+      .attr('stroke-width','1').attr('opacity','0.3');
+    g.append('circle').attr('class','core').attr('r',r)
+      .attr('fill',c.color).attr('stroke',c.ring)
+      .attr('stroke-width','1.2').attr('opacity','0.82');
+    g.append('text')
+      .attr('text-anchor','middle').attr('dominant-baseline','central')
+      .attr('font-size',r>12?'10':'8').attr('font-weight','500')
+      .attr('fill','#fff').attr('pointer-events','none')
+      .attr('font-family','var(--font-sans,sans-serif)')
+      .text(c.id==='charlotte'?'30+':c.id==='raleigh'?'15+':c.id==='maiden'?'6':c.id==='richmond'?'20B':c.id==='hickory'?'3':'·');
+
+    g.append('text')
+      .attr('text-anchor','middle').attr('y',-(r+8))
+      .attr('font-size','9').attr('font-weight','500')
+      .attr('fill',isDark?'#bbb':'#333')
+      .attr('font-family','var(--font-sans,sans-serif)')
+      .attr('pointer-events','none')
+      .text(c.name.split(' ').slice(0,2).join(' '));
+  });
+}).catch(()=>{});
+
+function openPanel(c){
+  document.getElementById('sp-name').textContent=c.name;
+  document.getElementById('sp-city').textContent=c.city;
+  const b=document.getElementById('sp-badge');
+  b.textContent=statusLabel[c.status];
+  b.className='badge '+badgeClass[c.status];
+  document.getElementById('sp-stats').innerHTML=c.stats.map(s=>`<div class="sp-stat"><div class="ss-l">${s.l}</div><div class="ss-v">${s.v}</div></div>`).join('');
+  document.getElementById('sp-facs').innerHTML=c.facilities.map(f=>`<div class="sp-fac"><div class="sp-fac-name">${f.n}</div><div class="sp-fac-meta">${f.m}</div></div>`).join('');
+  document.getElementById('panel-overlay').classList.add('open');
+}
+document.getElementById('sp-close').onclick=()=>{
+  document.getElementById('panel-overlay').classList.remove('open');
+};
+</script>
